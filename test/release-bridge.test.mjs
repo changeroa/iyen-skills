@@ -1,13 +1,17 @@
-import { test } from "node:test";
+import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { validate } from "../scripts/validate.mjs";
+
+const skillarServer = process.env.SKILLAR_SERVER_PATH ?? fileURLToPath(new URL("../../skillar/server/dist/index.js", import.meta.url));
+const { useTestSearchProvider } = await import(pathToFileURL(join(dirname(skillarServer), "../../scripts/test-search-provider.mjs")).href);
+useTestSearchProvider(before, after);
 
 test("the imported catalog loads through the real bridge with release identity and all legacy URIs", { timeout: 60000 }, async t => {
   const repo = fileURLToPath(new URL("..", import.meta.url));

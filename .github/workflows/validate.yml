@@ -16,17 +16,20 @@ jobs:
           cache: npm
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: changeroa/skillar
-          ref: 8576a63d4e1203eb347dbdf8f0bb829d294939ad
+          repository: IYENTeam/skillar
+          ref: dc2d0079d142348f2de06fcc94b8b8acc6a9602a
           path: .ci/skillar
       - run: npm ci
       - name: Install the runtime example browser
         run: npx playwright install --with-deps chromium
       - run: npm run validate
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
       - name: Prepare the pinned server and actual Worker runtime
         run: |
-          npm --prefix .ci/skillar/server ci
-          npm --prefix .ci/skillar/server run build
+          (cd .ci/skillar/shared && bun install --frozen-lockfile && bun run build)
+          (cd .ci/skillar/server && bun install --frozen-lockfile && bun run build)
           npm --prefix .ci/skillar/worker ci
           npm --prefix .ci/skillar/worker run typecheck
       - name: Verify catalog, publisher and actual serving contracts

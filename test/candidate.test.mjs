@@ -1,5 +1,6 @@
-import { test } from "node:test";
+import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -7,6 +8,10 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { materializeCandidate } from "../eval/materialize-candidate.mjs";
 import { dataset } from "../eval/dataset.mjs";
+
+const skillarServer = process.env.SKILLAR_SERVER_PATH ?? fileURLToPath(new URL("../../skillar/server/dist/index.js", import.meta.url));
+const { useTestSearchProvider } = await import(pathToFileURL(join(dirname(skillarServer), "../../scripts/test-search-provider.mjs")).href);
+useTestSearchProvider(before, after);
 test("candidate workflow resources include exact project/policy URIs through the real bridge",{timeout:30000},async t=>{
   const root=await mkdtemp(join(tmpdir(),"skillar-candidate-"));t.after(()=>rm(root,{recursive:true,force:true}));
   const candidate=await materializeCandidate(root);
@@ -16,8 +21,8 @@ test("candidate workflow resources include exact project/policy URIs through the
   const call=async(name,args)=>{const result=await client.callTool({name,arguments:args});assert.ok(!result.isError,JSON.stringify(result));return JSON.parse(result.content[0].text);};
   try{
     await client.connect(transport);
-    const search=await call("search_skills",{query:"기획"});assert.equal(search.totalMatches,1);
-    const loaded=await call("load_skill",{uri:search.skills[0].uri});assert.equal(loaded.release,candidate.release);
+    const search=await call("search_skills",{query:"기획"});const hit=search.skills.find(skill=>skill.name==="linear-delivery");assert.ok(hit,JSON.stringify(search));
+    const loaded=await call("load_skill",{uri:hit.uri});assert.equal(loaded.release,candidate.release);
     assert.ok(!loaded.markdown.includes("C0BBR6TNSCR"));
     const read=uri=>call("read_skill_file",{skill_uri:loaded.uri,uri});
     const index=JSON.parse((await read(loaded.files.find(uri=>uri.endsWith("projects/index.json")))).text);
