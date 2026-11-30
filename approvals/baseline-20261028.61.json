@@ -1,0 +1,390 @@
+{
+  "release": "20261028.61",
+  "commit": "93b9668db0b8c3de7200786c79bc3ee8b9df778f",
+  "reviewer": "changeroa",
+  "decided_at": "2026-11-30T15:05:42Z",
+  "evidence": "https://iyen.slack.com/archives/C0C9JEZAJAY/p1796051142191359",
+  "method": "owner bulk approval of published baseline",
+  "skills": [
+    {
+      "name": "aim",
+      "manifest_digest": "sha256:9e8f27ca6b9f6f94d8c8eb40255690975782cee443b3d3606294a7e2734fade7",
+      "content_digest": "sha256:a5f3aae30cb48cacf9657d0da660015c9a8365f9fa02aefacb2d33c67605f333"
+    },
+    {
+      "name": "archify",
+      "manifest_digest": "sha256:32a7d88329df0e6f070d6691296c144f9ea0dcf0dec557b974a6c7de0b37695f",
+      "content_digest": "sha256:57b79815484b49a7a73dbb5ca15728944f41d8953290203178ff232acecaa566"
+    },
+    {
+      "name": "arkpoint-gisul",
+      "manifest_digest": "sha256:79ae9431388e9c2be94b532d3bc17e1eb9dca5ac171eb967ca94c50dea023da1",
+      "content_digest": "sha256:e859b0f2a45c87f2334d382ba2ee89719009782ccafd55ed4490721b7cc5a141"
+    },
+    {
+      "name": "arkpoint-ux-qa",
+      "manifest_digest": "sha256:62d0c949876c5c69167bc2f4ddf68a429f6a25832d0848f3c49ade3a890a1c63",
+      "content_digest": "sha256:7ea34bd57558604ac4d3c88abcb52d1fb5cfd035504a8cc7260e9e548630ae0e"
+    },
+    {
+      "name": "aside-browser",
+      "manifest_digest": "sha256:baaad105ac27d3093ec358bbdf7ad3302637f2e2965e549e6749beea43fb21a9",
+      "content_digest": "sha256:cc304c10f0192f90b7d5e927ff7fda39cf654fc7cb90ea600d3d25ff9d161f3d"
+    },
+    {
+      "name": "autobahn",
+      "manifest_digest": "sha256:53953f6e4781435fec3cf605fcf211dc9cde0f64d381bbe42e8456b2b99650d9",
+      "content_digest": "sha256:d6f09f5dba41b45b57d008d5a3c5ab07631bb9e34c17bdbfbec40bf456fd26ba"
+    },
+    {
+      "name": "browser-e2e-review",
+      "manifest_digest": "sha256:cfc102f511ff2f6c7aee3c893e32676ccd74613ce66c4fea5833eb3decf7200e",
+      "content_digest": "sha256:a15c8bd197e2e21f17d3a935642067f959beb2a2efd42b82f2ce4b97c679c675"
+    },
+    {
+      "name": "catchup",
+      "manifest_digest": "sha256:b199842ae989f534babf08670a89965a358dd418522bb5649dd16246469a262f",
+      "content_digest": "sha256:f7cc17d73cafc396c50279b09ed2a59be24b7a8af0aa68ebdb1a6b8a91516cb6"
+    },
+    {
+      "name": "clean-code",
+      "manifest_digest": "sha256:dbba5aaa30682ca8abfddc6ff49a0b00fae8b06e922bd56bfe1bd24c30418d15",
+      "content_digest": "sha256:7279cc0e0788ccc008d2ba14c446307e832f3e483a5f470bb0db6f3dc87cd4d1"
+    },
+    {
+      "name": "clean-code-ai",
+      "manifest_digest": "sha256:085594a6395a2239cbede3a195b43219aee30cd14f62eff4f25eb3f0ad1d401d",
+      "content_digest": "sha256:125a1ddcc89e2ae64baaa7a8422cb2f3108a362def0401928473cea82725f7c7"
+    },
+    {
+      "name": "clean-code-architecture",
+      "manifest_digest": "sha256:ac09ca2bdabb7ad163c50b9979e1af9d238d39bf8ad376063dc7b794848e3fba",
+      "content_digest": "sha256:9e7d88f42dd494a329ae80b1f9d6fb68eaf88d403bee721dc9bacf022fbbcc23"
+    },
+    {
+      "name": "clean-code-concurrency",
+      "manifest_digest": "sha256:84fb16ea232c0d01ab71d360065120a25679a4afecdd51ff2ce990ab52048a0f",
+      "content_digest": "sha256:4e51f0277e643abba0bdc40bd756d971f03cdb2d9080656c1968246c110828a0"
+    },
+    {
+      "name": "clean-code-craft",
+      "manifest_digest": "sha256:192bad955be2a5e2b2dd5b30a1c92cc9e14eb617cf76fc826e8136104d32ae52",
+      "content_digest": "sha256:38c440988faa398adc5a5679c4b91913aedbebdff3b9be27c62506d714afadcc"
+    },
+    {
+      "name": "clean-code-design",
+      "manifest_digest": "sha256:187e6321ab4c47bde7fc15b4de2b57d071c3ce831c5dacbc4710a0d68216b9f8",
+      "content_digest": "sha256:7ced48e6b81b33fd8fedc972f054016160fe342cfd0b41b8da1a9531b49ce370"
+    },
+    {
+      "name": "clean-code-functions",
+      "manifest_digest": "sha256:87f390dac9ceac8b92f56f0d979a639a27bdafebd29741e866817b4312d87e8e",
+      "content_digest": "sha256:e2185ad34c157121176d5e8f128a012ce8ee8b4b24ac32b912881380818f0df1"
+    },
+    {
+      "name": "clean-code-objects",
+      "manifest_digest": "sha256:1753cddb15ce5c13869c4ff63e388a3155e0ccaed9fe19a7c88ce87fce0a5327",
+      "content_digest": "sha256:99e141257625e71c7de3f11e2cdb7e1d89d9f6498371de55950246bbee9ebb6b"
+    },
+    {
+      "name": "clean-code-readability",
+      "manifest_digest": "sha256:05fe4a60221bff1e878e7768f13cd4818d110e026f68832b8d1b732b4ed7b5cf",
+      "content_digest": "sha256:ae9c9d9803b92bb90f7054c9e6f82f39a704c3888ffdfcae3c7086cb414461a3"
+    },
+    {
+      "name": "clean-code-tests",
+      "manifest_digest": "sha256:b2f7f36a4cfb81d8c5182f65e25d97a90122dba10ddf4f6424b625092c007c3b",
+      "content_digest": "sha256:1386d3ef5a5c715cacef9df927084709e53687edcbcd7b1252604bdb47c42e2a"
+    },
+    {
+      "name": "contribute",
+      "manifest_digest": "sha256:301d28de382977bf33cd7ca5623c2ac7af1a978e2b8385229d2c4e63dcfb08c6",
+      "content_digest": "sha256:afdebb5d51287239221d7a84c2a3b5886019da2d93157891f549ced77ae38855"
+    },
+    {
+      "name": "debloat",
+      "manifest_digest": "sha256:56ed21ce540f430dcb1cafc4a96af5ceb497d8b4a872dc30cc5172cf2bbb8693",
+      "content_digest": "sha256:705b13244a62a294ddd079d46ff44e2a63d485800b8e4131aff8c5013000a048"
+    },
+    {
+      "name": "dedash",
+      "manifest_digest": "sha256:aaad59e2c57984a4a4085d6ef9b43823681b53890c7279a8d517243ad195a66b",
+      "content_digest": "sha256:3c9ef23da9a0ab22cc0a5257b49724e8ffcc887119721c11d538de8bcd6d3781"
+    },
+    {
+      "name": "detool",
+      "manifest_digest": "sha256:f29c0ffd1bbad36545dd628663a295c4b3d43ef2fc386361eafa00f9206f73f8",
+      "content_digest": "sha256:364860f26cba84f45cb9ee859db7774121be7c9e1e7663395b4172a894053e54"
+    },
+    {
+      "name": "development-status",
+      "manifest_digest": "sha256:3b005a7d018228e2a85cb020afe11b20da1b57836fcf6673cff4de863e7ed4ab",
+      "content_digest": "sha256:645662621d68e4a85b94ddefa2988400eda4a644f29874b33f8252064b7401b6"
+    },
+    {
+      "name": "dont-make-me-think",
+      "manifest_digest": "sha256:307f3b13cc4facfe83dce4fc9f4a78d82108c049f71d915081bbb7e48562fcc1",
+      "content_digest": "sha256:f9bd9c93e5075465c8b4ca9ef4fdedee0599ef39c4af44629e039fd58f0e0429"
+    },
+    {
+      "name": "exploratory-ux-qa",
+      "manifest_digest": "sha256:36cca5c49d0b610152a2c771de7df61cedfbf032c80b9c26b803c462a40e3307",
+      "content_digest": "sha256:fc86036cb4452dbec4d43e03e60e46760277c94ee7ef90114891ffdb898ec8dd"
+    },
+    {
+      "name": "factchk",
+      "manifest_digest": "sha256:a070cdee351ef47939df448e8495622e956290ca514cfe3d16819fc368d67e57",
+      "content_digest": "sha256:6564fafd9adbf0eef8f51a843d411effe398986664da931b4ff17867976c5f6c"
+    },
+    {
+      "name": "feynman",
+      "manifest_digest": "sha256:2daeda8b0c21a337cb06698a7265fb441646ec54bd4190279cf2781f10de7b8f",
+      "content_digest": "sha256:68b8375ed6041d636ad3e5a8a33adfaf4b282d7896cc6139f95e17a02a32926f"
+    },
+    {
+      "name": "first-principles-research-brief",
+      "manifest_digest": "sha256:5fd0f3c121fb1eba0114b4fae02d749b56125dfcd23b0ff7b2ad97eed3816b05",
+      "content_digest": "sha256:5b77a5e62d4419ba7ac9c24aa2b460c8da8cf35d10d22a0f4316d0c82391a9f6"
+    },
+    {
+      "name": "github",
+      "manifest_digest": "sha256:78334aca9261bea2d446efcb1197e9bede06a5cdedcba20584b3921e26fbebb6",
+      "content_digest": "sha256:1ba99d87eb91a61ac6982fc8abe8936d7daac7d00313fbc4747aa5072266c7f1"
+    },
+    {
+      "name": "hate",
+      "manifest_digest": "sha256:3d7c3b48576ff81e0c4a916d278ab43d6b8542c631020ab4e3f2fb921a6d2052",
+      "content_digest": "sha256:81576a2da1cbd85bbfcd36160f4d6ff0debc2bdb9c0c3b20f47c7b16d02511a4"
+    },
+    {
+      "name": "herdr-orchestrator",
+      "manifest_digest": "sha256:16b8811987aee46eb1b5579e7a0e16ea3e58dfe4300303325b2c0262593853ae",
+      "content_digest": "sha256:11378ccc498dcd2e323645daf81d1d2e3364051c8e977df6b06bd9847604d371"
+    },
+    {
+      "name": "langfuse-trace-review",
+      "manifest_digest": "sha256:b707368f193edef5af7a360b912380818b3e7f4ea4d12ce2f364e8600bafacb2",
+      "content_digest": "sha256:e1d7b662a5dc3fca3961ee08e5927c9bb992cecd2a7be4681a70ad0465c48889"
+    },
+    {
+      "name": "macrothink",
+      "manifest_digest": "sha256:f2d7296ce78fa557ee80484ba2d0c6ea32549e7100d89a4c6f8577ca0f2ca574",
+      "content_digest": "sha256:8a79faeccc99c0daeb7b88c986eae5ddf8f166dce916011b22f386375cace1cd"
+    },
+    {
+      "name": "mandela",
+      "manifest_digest": "sha256:707b3d6fc5b56dce3d57116dce64270eded8d8d00527d900a42bb8706967aecf",
+      "content_digest": "sha256:4a440e30ea2b99bd39e67115896c4a635ea642912e59a325a15df40e6b758d35"
+    },
+    {
+      "name": "modelchk",
+      "manifest_digest": "sha256:eeab753f7dbe3d9acdaff208889a18b5b042e754ea12789740ffa93d0d4bb78b",
+      "content_digest": "sha256:1aed4333c538d008279a514c43d697500923a6c03e9db410c3dc999dcfa697df"
+    },
+    {
+      "name": "nba",
+      "manifest_digest": "sha256:4c78aeef4b11e171d4f028d7990fedb9a4eff4446c0d8ce9a909157ea7109e8f",
+      "content_digest": "sha256:a8d38939767a5f7f979ec977005d7b1994eb9e0b76596677ad9c4f18edebc20d"
+    },
+    {
+      "name": "preserve-decisions",
+      "manifest_digest": "sha256:7818b3c48012be25de339910a3058e8db84bff3f3af164f95a49e8e5a766df78",
+      "content_digest": "sha256:0d40ed4d2f51e80bd7557caf264ae62dff79f816496e92e289af568ca110d03c"
+    },
+    {
+      "name": "prism",
+      "manifest_digest": "sha256:8dc297e7fc410f0cfa8a3a6fffd9a3c6417ee0afb918a20a330d6bd5c4ea5366",
+      "content_digest": "sha256:ea95b99c7639833d42ec8d2efb7cf8db38f34b4b8b8278c832cf19f050328b69"
+    },
+    {
+      "name": "re0",
+      "manifest_digest": "sha256:0238e303f412292ef0ca3929e08f560627b539b1fb6ae54b7a238e4c92f79bfb",
+      "content_digest": "sha256:2712e1968f26844e9a127d9c38d896173e58dcd23b5482532e2850ffdb5f08f0"
+    },
+    {
+      "name": "re0-git",
+      "manifest_digest": "sha256:46c8351497b1cbd0c7d447646bffbd4663c048b07a3dc636753a974c418a18df",
+      "content_digest": "sha256:2708b5c58a6b270d7cb257b7528e4db05568ef4bf875306cb18071fee7b6d619"
+    },
+    {
+      "name": "re0-loop",
+      "manifest_digest": "sha256:20eb31ac1813bd872067469dadfe9dc12c93743e32f59b0dd36548f621c29d21",
+      "content_digest": "sha256:75fb98de5a0fc144402ef68875731153183799a3d076a1fdf3f373c8e89fbe66"
+    },
+    {
+      "name": "re0-memo",
+      "manifest_digest": "sha256:39c166fec3e5915139fcc844ae5640fe1b3d03221a198669963a144ea4c04ecc",
+      "content_digest": "sha256:004138f562e403b246ea94e0b1a13e74b827a9c42d46667dbaa59eecb31115ae"
+    },
+    {
+      "name": "re0-merge",
+      "manifest_digest": "sha256:5b65a192e611b5e1fbee623e7c71f065426ba502d475c245093cf7554695fce2",
+      "content_digest": "sha256:6d554480839d0e44743915d5abdf1b41a9492960d0325ac0b08d8f94b8898a96"
+    },
+    {
+      "name": "re0-plan",
+      "manifest_digest": "sha256:337e48a9f0149577d3bfc5be2d2e1260b26c33a8563e2c016f7c339e6f73d673",
+      "content_digest": "sha256:b2df2b0346c3e3385363bf8f24739568a489ac22e604c93d0076e3cb5d326445"
+    },
+    {
+      "name": "re0-release",
+      "manifest_digest": "sha256:9d45747bf10fdede28b28a966543d7e5346d93f94ccca7aceab384285f2cafff",
+      "content_digest": "sha256:41e354f5da82e09de3f0897f89d6f00bf436e9bcd5520cf971c8a7be37327a35"
+    },
+    {
+      "name": "re0-upgrade",
+      "manifest_digest": "sha256:1def29672c47e991d488f71bb2143c4d8a797035655d1a00a8d3eb3b4ed699bf",
+      "content_digest": "sha256:28dfae1dd79c19049a281f85d9b4727f51c0fbe614044b7f5b3e2da722912463"
+    },
+    {
+      "name": "re0-work",
+      "manifest_digest": "sha256:48172490c8b931e14af07fd4731c4835a958f67f9f92475fb12e8b68c9ef4ef7",
+      "content_digest": "sha256:4583defb5902fd176f156c20374225b141a07983dda7401dcf49187b118aa3a9"
+    },
+    {
+      "name": "readchk",
+      "manifest_digest": "sha256:835fad880f5f125840a66d8426dbc8b4b00f503ac3b0d56d443f46afe4f9c319",
+      "content_digest": "sha256:739b934f476c352f08f6f0d230b9401df6277fe5bc8180043e130a46aabbe874"
+    },
+    {
+      "name": "reorder",
+      "manifest_digest": "sha256:fd11f49b1861228901b29d00c9adb3a56e8750507435fe9b06c4cc41ce95a93e",
+      "content_digest": "sha256:7c3212a5edce79cced2e82f67d332d3db0f1a6e49fd901c6702f13ef165e8896"
+    },
+    {
+      "name": "review-api-contracts",
+      "manifest_digest": "sha256:8a43478486c3ca092761b6bffbb772604804e4e21a907d5b3b2fccfc7007c201",
+      "content_digest": "sha256:07bc02153b1eacc49cb3229b00a72573e4cc7a4df1f5fce194546cb9f5711391"
+    },
+    {
+      "name": "review-architecture",
+      "manifest_digest": "sha256:73cf5501da8816d897e9b79168905b1a32dc21e60cfee118cc3507e18ba35ed9",
+      "content_digest": "sha256:209936f67549f1999e8ff9c5205cde1b56e61c2e5d5771a562e073ca4d5f0cd6"
+    },
+    {
+      "name": "review-client-runtime",
+      "manifest_digest": "sha256:721543b45a64bb966d8f33afdc4248812bfc7eb24a181343e4b6dae42d2036f7",
+      "content_digest": "sha256:8cd97c878744341fe2a8cf6d9245b069b1170f979ef1b726524422abf4b856a4"
+    },
+    {
+      "name": "review-correctness-state",
+      "manifest_digest": "sha256:b10ffa242ec2c4344da5e9a3527381a7234cc9ebec121afd899c15a4dc5e2de3",
+      "content_digest": "sha256:f2f812a370a8eab5ca303365cf87926576e5a1e45676dc5a9e38fef530785264"
+    },
+    {
+      "name": "review-data-concurrency",
+      "manifest_digest": "sha256:9a795f46e88c92d9e4f4ff0e98ce5c35dfa6a8007b7735c4b4462a3bbf4572e4",
+      "content_digest": "sha256:4640ba2c86d58e4e3e9096a7181cab6a3fdcf81c8a2f329c0dd8e98076d02016"
+    },
+    {
+      "name": "review-explainer",
+      "manifest_digest": "sha256:f3a151c29d4d1b09497987e30bfabc66a866b9a23a8432594340c910bb737de0",
+      "content_digest": "sha256:5b88d6fb693ac623200e6e84f8ff9ca0782753851803c419e064f70f76e81116"
+    },
+    {
+      "name": "review-failure-resilience",
+      "manifest_digest": "sha256:b51bd6a0cbdc3c8ae8fff7cf980789d1590e1dac7f29f2df6f535fcd9bd68e8c",
+      "content_digest": "sha256:1d7aea9fbd752b13c5bbeddf7288690b9b40810da1e441c3d43c1b7e3648ecdb"
+    },
+    {
+      "name": "review-operations-delivery",
+      "manifest_digest": "sha256:c57ee2b9ba9d1c27b6b60bba9967cd383f0bd2c4cc65b81d3a5ca6f14008b8db",
+      "content_digest": "sha256:1238712921d7b517a9cb4c5c0ba176f3b59d6ef15191eadc0bb7023e7483e2fd"
+    },
+    {
+      "name": "review-orchestrator",
+      "manifest_digest": "sha256:639882abfa02560666d31e1bbe8094ac5fd0a86b8c23935dc2c9beb70e25bb6f",
+      "content_digest": "sha256:d0612f5bfd061ebd19e4c3a9001e0f3b4c01f54a6afdbfbd046fcba1f7a1971f"
+    },
+    {
+      "name": "review-performance-resources",
+      "manifest_digest": "sha256:6db5be639b109424d38c6a74e8eb4e0c995c7fc7e2c040b8198a8f9c6899624a",
+      "content_digest": "sha256:5f5e79eeca350b7fe11f5b15544da3394d7972a55cef23fb13d4d1f07609adfe"
+    },
+    {
+      "name": "review-security-privacy",
+      "manifest_digest": "sha256:05d028986f1829f3146dffcaa3b83eb0fc38d54c6279135f26aa649e9de32465",
+      "content_digest": "sha256:d167a20e88683ce3a72c8ccadef2ccb124819d87010660cbdcfe7086862870a5"
+    },
+    {
+      "name": "review-tests",
+      "manifest_digest": "sha256:642b72ce38e18e8901e164fc27a904574cf8cfa17ffc1b7388f7a87ed5102201",
+      "content_digest": "sha256:9fcc14459281ac28754e5a4f20e936ee6d346a75a59e9e69fe2fbfa534dba9d7"
+    },
+    {
+      "name": "review-verifier",
+      "manifest_digest": "sha256:97ec37d4cf915a758872e77bc69540f9ad623123b9dd7d33cdcdaa9b0b524dc2",
+      "content_digest": "sha256:6ef0024376c1a56cb5931bd586b00aa6e75d0244a85d8ee6e8a559abb5e742c7"
+    },
+    {
+      "name": "shower",
+      "manifest_digest": "sha256:aa7d43b0ebbf1a2893f3e564ab2c561c177e8d36c590defa214efd7ac540417d",
+      "content_digest": "sha256:699a615854cd6c54c0e5494c580bca8ec77731869ff74b573c2e75777236479b"
+    },
+    {
+      "name": "sip",
+      "manifest_digest": "sha256:684b8cdcc3c784bace3c527888d7c093e37a2d0d8f9fa6a34c938cd51f413263",
+      "content_digest": "sha256:7a85278df12a00d26031298f8394854184ac2fe627ff7cce2d22ef5c352b5a66"
+    },
+    {
+      "name": "ssotize",
+      "manifest_digest": "sha256:97550bea7c2e42f87f443f4f533c3e86886cbe2210e93975cc4fa56d2a3ea9e0",
+      "content_digest": "sha256:55cf29573d223f6739050d5cdf6983ed40643549b64d7107493193f2a5d898c8"
+    },
+    {
+      "name": "test-behavior-flows",
+      "manifest_digest": "sha256:903217e953c429179a75992d848fd8260dce24d4d9c0b00087acbc7a3ef0c537",
+      "content_digest": "sha256:483b02648a91ea5a6b8925a3fadd13d136864181963f4de21b309b7044401425"
+    },
+    {
+      "name": "testing",
+      "manifest_digest": "sha256:362a68ba7a9c575fb430fba11e01490a955a69ffbee11fe6749661ca6ee5a652",
+      "content_digest": "sha256:c1d11a66b018b2aab9e873ebb062bd2c6e2552b18de457dc3e062d88e24a1112"
+    },
+    {
+      "name": "testing-antipatterns",
+      "manifest_digest": "sha256:73966022d3d6ae00a6c50b8122c7f6f114b05be2bc620fe70732c9ee61e8ba2b",
+      "content_digest": "sha256:c4b4f096aca68ab95419ff288c6987c52c08cf3cd3b6b462fef213d27188fcb4"
+    },
+    {
+      "name": "testing-database",
+      "manifest_digest": "sha256:59b49792df66b24a637c5d0ae0fa4adfe9b8d008d331813dc6b2357f7844ba60",
+      "content_digest": "sha256:a198151d6f12ab5847a406197a18c3f0ecd4a3eb6e9019729689e4d0b6bba837"
+    },
+    {
+      "name": "testing-integration",
+      "manifest_digest": "sha256:c8ff11d4825e9ad016e51fd4444d4cc760d49d1fa6e2014b66cba9067d68f44f",
+      "content_digest": "sha256:1191f759e7ca6dc91625237351ae758cba7a068742087e1a4ed8b26077a55f24"
+    },
+    {
+      "name": "testing-test-doubles",
+      "manifest_digest": "sha256:99f49e359becebd4d2d6181273f92611924953a10eb3539038284f3f69817667",
+      "content_digest": "sha256:52a36bc617817af5d84a10e6320a5fa623c5da90924eb870f69a6c554c875963"
+    },
+    {
+      "name": "testing-testability",
+      "manifest_digest": "sha256:b1cd0e63846fc0543b43c551243274d2455cd407c0bc22c18aa8a309c104e097",
+      "content_digest": "sha256:7f715231ae3ecc5c0bb95391b6e00ad4b31b80a698279c876bfd8e382e9fa54e"
+    },
+    {
+      "name": "testing-unit-design",
+      "manifest_digest": "sha256:e60491a351a37a6c7d2b64a02ff90ea53190b24569cd95dfeaec369e8da70755",
+      "content_digest": "sha256:a9980632a0a1fd8626f797f0c8b9faab2ec91ac3261dcdadda0442b001f04364"
+    },
+    {
+      "name": "ux-state-review",
+      "manifest_digest": "sha256:16ece1b19f4e177f33f52f1d902683a0d70bf9f95a6836b1b08dcbc717533ed5",
+      "content_digest": "sha256:c10b83d8207dd40009a237b223fa690d4021858bc960fffaf077db26d537279b"
+    },
+    {
+      "name": "void-disk-cleanup",
+      "manifest_digest": "sha256:80da569fe4104339e9b886e7a352305d0e64d5da087d4f52cdfb8a1f24b125a2",
+      "content_digest": "sha256:e521d8275f8180238c0575c676ad24f3121a2b1258c1b93baed8e94aba19397a"
+    },
+    {
+      "name": "web-operations-qa",
+      "manifest_digest": "sha256:013e5b8bc5cad475a53702bbf407f2d251bac9998a0a43f70376f8f9141aad1f",
+      "content_digest": "sha256:6c12771f6ff32a564757b3406719b9c8075a572bdb40696a0535965499ca22cb"
+    }
+  ]
+}

@@ -61,7 +61,7 @@ export async function requirePrApproval(repo, pr, reviews) {
   assert.match(pr.base.sha, sha);
   assert.match(pr.head.sha, sha);
   git(repo, ['merge-base', '--is-ancestor', pr.base.sha, pr.head.sha]);
-  const protectedChanges = git(repo, ['diff', '--name-only', pr.base.sha, pr.head.sha, '--', '.github/', 'scripts/', 'package.json', 'package-lock.json']);
+  const protectedChanges = git(repo, ['diff', '--name-only', pr.base.sha, pr.head.sha, '--', '.github/', 'scripts/', 'approvals/', 'package.json', 'package-lock.json']);
   if (protectedChanges) assert.ok(qualifyingReview(pr, reviews, 'core', 'core'), 'Approval or publication code requires changeroa approval');
   const before = skillTrees(repo, pr.base.sha), after = skillTrees(repo, pr.head.sha);
   for (const dir of new Set([...before.keys(), ...after.keys()])) {
