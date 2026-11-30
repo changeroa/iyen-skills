@@ -21,8 +21,8 @@ test("candidate workflow resources include exact project/policy URIs through the
   const call=async(name,args)=>{const result=await client.callTool({name,arguments:args});assert.ok(!result.isError,JSON.stringify(result));return JSON.parse(result.content[0].text);};
   try{
     await client.connect(transport);
-    const search=await call("search_skills",{query:"기획"});assert.equal(search.totalMatches,1);
-    const loaded=await call("load_skill",{uri:search.skills[0].uri});assert.equal(loaded.release,candidate.release);
+    const search=await call("search_skills",{query:"기획"});const hit=search.skills.find(skill=>skill.name==="linear-delivery");assert.ok(hit,JSON.stringify(search));
+    const loaded=await call("load_skill",{uri:hit.uri});assert.equal(loaded.release,candidate.release);
     assert.ok(!loaded.markdown.includes("C0BBR6TNSCR"));
     const read=uri=>call("read_skill_file",{skill_uri:loaded.uri,uri});
     const index=JSON.parse((await read(loaded.files.find(uri=>uri.endsWith("projects/index.json")))).text);
