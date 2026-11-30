@@ -1,12 +1,16 @@
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { materializeCandidate } from '../materialize-candidate.mjs';
+
+const skillarServer = process.env.SKILLAR_SERVER_PATH ?? fileURLToPath(new URL('../../../skillar/server/dist/index.js', import.meta.url));
+const { useTestSearchProvider } = await import(pathToFileURL(join(dirname(skillarServer), '../../scripts/test-search-provider.mjs')).href);
+useTestSearchProvider(before, after);
 
 test('historical candidate adapter reads current canonical URIs with only the current event variable', { timeout: 30000 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'skillar-discovery-adapter-'));
