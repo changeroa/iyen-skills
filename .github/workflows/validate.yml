@@ -28,6 +28,7 @@ jobs:
           bun-version: '1.4.5'
       - name: Prepare the pinned server and actual Worker runtime
         run: |
+          (cd .ci/skillar/shared && bun install --frozen-lockfile && bun run build)
           (cd .ci/skillar/server && bun install --frozen-lockfile && bun run build)
           npm --prefix .ci/skillar/worker ci
           npm --prefix .ci/skillar/worker run typecheck
