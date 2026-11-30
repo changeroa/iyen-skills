@@ -1,5 +1,6 @@
-import { test } from "node:test";
+import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -7,6 +8,10 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { materializeCandidate } from "../eval/materialize-candidate.mjs";
 import { dataset } from "../eval/dataset.mjs";
+
+const skillarServer = process.env.SKILLAR_SERVER_PATH ?? fileURLToPath(new URL("../../skillar/server/dist/index.js", import.meta.url));
+const { useTestSearchProvider } = await import(pathToFileURL(join(dirname(skillarServer), "../../scripts/test-search-provider.mjs")).href);
+useTestSearchProvider(before, after);
 test("candidate workflow resources include exact project/policy URIs through the real bridge",{timeout:30000},async t=>{
   const root=await mkdtemp(join(tmpdir(),"skillar-candidate-"));t.after(()=>rm(root,{recursive:true,force:true}));
   const candidate=await materializeCandidate(root);
