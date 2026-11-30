@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: IYENTeam/skillar
-          ref: 829a57a79e1f494c2b84fa3f8a175ec8b28dd0f2
+          ref: dc2d0079d142348f2de06fcc94b8b8acc6a9602a
           path: .ci/skillar
       - run: npm ci
       - name: Install the runtime example browser
