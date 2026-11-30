@@ -16,6 +16,7 @@ import {
   releaseApi,
   uploadArtifact,
 } from "./r2-publisher.mjs";
+import { signPublication } from "./sign-publication.mjs";
 import { smokeR2 } from "./r2-smoke.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -118,6 +119,7 @@ try {
       ) + 3;
     const output = await buildR2Release(repo, `${date}.${revision}`);
     receipt.git_parity = await requireGitContentParity(repo, commit, output);
+    await signPublication(repo, commit, output, process.env.SKILLAR_APPROVAL_KEY);
     receipt.phase = "uploading";
     receipt.gate = gate;
     await persist();

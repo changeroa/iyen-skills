@@ -10,6 +10,7 @@ import { buildR2Release, verifyR2Release } from "../scripts/build-r2-release.mjs
 import { verifyRelease } from "../scripts/release-files.mjs";
 import { git, requireGitContentParity, requireLatestMain, requirePublicationGate } from "../scripts/publication-gate.mjs";
 import { activateVerified, releaseApi, uploadArtifact } from "../scripts/r2-publisher.mjs";
+import { signPublication } from "../scripts/sign-publication.mjs";
 import { smokeR2 } from "../scripts/r2-smoke.mjs";
 
 const worker = process.env.SKILLAR_WORKER_PATH ?? fileURLToPath(new URL("../../skillar/worker", import.meta.url));
@@ -31,6 +32,7 @@ async function fixture(t) {
   git(repo, ["init", "-b", "main"]);
   git(repo, ["config", "user.name", "Fixture"]);
   git(repo, ["config", "user.email", "fixture@example.invalid"]);
+  git(repo, ["commit", "--allow-empty", "-m", "Initialize fixture"]);
   git(repo, ["add", "."]); git(repo, ["commit", "-m", "Accepted skill content"]);
   return repo;
 }
@@ -102,10 +104,24 @@ test("real builder bytes upload, stage-check and reconcile a lost activation res
   await writeFile(join(repo, "registration-accounts.json"), JSON.stringify({ [registered]: "fixture" }));
   git(repo, ["add", "registration-accounts.json"]); git(repo, ["commit", "-m", "Record fixture account"]);
   const output = await buildR2Release(repo, "20260917.4");
+  const approvalKey = "82".repeat(32);
+  const pr = { number: 99, user: { login: "IYENTeam" }, html_url: "https://github.com/changeroa/iyen-skills/pull/99", base: { ref: "main", repo: { full_name: "changeroa/iyen-skills" } }, merged_at: "2026-09-17T12:00:00Z" };
+  const source = git(repo, ["rev-parse", "HEAD"]);
+  const inventory = JSON.parse(await readFile(join(output, "inventory.json")));
+  const approvals = new Map(inventory.skills.map(skill => {
+    const dir = `skills/${skill.frontmatter.name}`;
+    const source = git(repo, ["log", "-1", "--format=%H", "HEAD", "--", dir]);
+    return [source, { ...pr, number: parseInt(source.slice(0, 7), 16), merge_commit_sha: source, head: { sha: source } }];
+  }));
+  await signPublication(repo, source, output, approvalKey, async path => {
+    if (path.startsWith("commits/")) return [approvals.get(path.split("/")[1])];
+    const match = [...approvals.values()].find(value => value.number === Number(path.split("/")[1]));
+    return [{ id: 123, user: { login: "changeroa" }, state: "APPROVED", commit_id: match.head.sha, html_url: `${pr.html_url}#pullrequestreview-123`, submitted_at: "2026-09-17T11:00:00Z" }];
+  });
   const runtime = new Miniflare({ telemetry: { enabled: false }, logRequests: false, workers: [{ config: {
     type: "worker", name: "publisher-test", compatibilityDate: "2026-09-03", exports: {},
     manifest: { mainModule: "index.js", modules: { "index.js": { type: "esm", contents: (await bundle).outputFiles[0].text } } },
-    env: { SKILLAR_NATIVE_TOOLS: { type: "text", value: "true" }, SKILLS_BUCKET: { type: "r2", name: "SKILLS_BUCKET" }, SKILLAR_BEARER_TOKEN: { type: "text", value: "reader" }, SKILLAR_PUBLISH_TOKEN: { type: "text", value: "publisher" } },
+    env: { SKILLAR_NATIVE_TOOLS: { type: "text", value: "true" }, SKILLS_BUCKET: { type: "r2", name: "SKILLS_BUCKET" }, SKILLAR_BEARER_TOKEN: { type: "text", value: "reader" }, SKILLAR_PUBLISH_TOKEN: { type: "text", value: "publisher" }, SKILLAR_APPROVAL_KEY: { type: "text", value: approvalKey } },
   } }] });
   t.after(() => runtime.dispose());
   const base = (await runtime.ready).origin;

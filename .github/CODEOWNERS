@@ -1,0 +1,5 @@
+# Approval and publication controls must only change with owner review.
+/.github/ @changeroa
+/scripts/ @changeroa
+/package.json @changeroa
+/package-lock.json @changeroa

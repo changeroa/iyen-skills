@@ -16,8 +16,8 @@ jobs:
           cache: npm
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: changeroa/skillar
-          ref: 8576a63d4e1203eb347dbdf8f0bb829d294939ad
+          repository: IYENTeam/skillar
+          ref: 829a57a79e1f494c2b84fa3f8a175ec8b28dd0f2
           path: .ci/skillar
       - run: npm ci
       - name: Install the runtime example browser

@@ -1,0 +1,29 @@
+name: Public skill approvals
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  pull_request_review:
+    types: [submitted, dismissed, edited]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: public-approval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  public-skill-approval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: node scripts/check-public-approval.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
