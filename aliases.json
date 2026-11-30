@@ -67,6 +67,7 @@
   "skill://gisul/gisul/testing/SKILL.md": "skill://skillar/iyen/testing/SKILL.md",
   "skill://gisul/gisul/review-api-contracts/SKILL.md": "skill://skillar/iyen/review-api-contracts/SKILL.md",
   "skill://gisul/gisul/github/SKILL.md": "skill://skillar/iyen/github/SKILL.md",
+  "skill://gisul/gisul/arkpoint-ux-qa/SKILL.md": "skill://skillar/iyen/arkpoint-ux-qa/SKILL.md",
   "skill://gisul/gisul/clean-code-craft/SKILL.md": "skill://skillar/iyen/clean-code-craft/SKILL.md",
   "skill://gisul/gisul/factchk/SKILL.md": "skill://skillar/iyen/factchk/SKILL.md",
   "skill://gisul/gisul/review-performance-resources/SKILL.md": "skill://skillar/iyen/review-performance-resources/SKILL.md",
@@ -100,14 +101,5 @@
   "skill://gisul/gisul/testing-test-doubles/SKILL.md": "skill://skillar/iyen/testing-test-doubles/SKILL.md",
   "skill://gisul/gisul/re0-memo/SKILL.md": "skill://skillar/iyen/re0-memo/SKILL.md",
   "skill://gisul/gisul/aim/SKILL.md": "skill://skillar/iyen/aim/SKILL.md",
-  "skill://gisul/gisul/ux-state-review/SKILL.md": "skill://skillar/iyen/ux-state-review/SKILL.md",
-  "skill://gisul/gisul/object-design/SKILL.md": "skill://skillar/iyen/object-design/SKILL.md",
-  "skill://gisul/gisul/object-design-workflow/SKILL.md": "skill://skillar/iyen/object-design-workflow/SKILL.md",
-  "skill://gisul/gisul/object-design-verification/SKILL.md": "skill://skillar/iyen/object-design-verification/SKILL.md",
-  "skill://gisul/gisul/uml-modeling/SKILL.md": "skill://skillar/iyen/uml-modeling/SKILL.md",
-  "skill://gisul/gisul/use-case-modeling/SKILL.md": "skill://skillar/iyen/use-case-modeling/SKILL.md",
-  "skill://gisul/gisul/domain-contract-modeling/SKILL.md": "skill://skillar/iyen/domain-contract-modeling/SKILL.md",
-  "skill://gisul/gisul/responsibility-design/SKILL.md": "skill://skillar/iyen/responsibility-design/SKILL.md",
-  "skill://gisul/gisul/pattern-application/SKILL.md": "skill://skillar/iyen/pattern-application/SKILL.md",
-  "skill://gisul/gisul/architecture-modeling/SKILL.md": "skill://skillar/iyen/architecture-modeling/SKILL.md"
+  "skill://gisul/gisul/ux-state-review/SKILL.md": "skill://skillar/iyen/ux-state-review/SKILL.md"
 }
