@@ -53,5 +53,6 @@
   "skill://gisul/gisul/void-disk-cleanup/SKILL.md": "skill://skillar/iyen/void-disk-cleanup/SKILL.md",
   "skill://gisul/gisul/review-data-concurrency/SKILL.md": "skill://skillar/iyen/review-data-concurrency/SKILL.md",
   "skill://gisul/gisul/testing-test-doubles/SKILL.md": "skill://skillar/iyen/testing-test-doubles/SKILL.md",
-  "skill://gisul/gisul/ux-state-review/SKILL.md": "skill://skillar/iyen/ux-state-review/SKILL.md"
+  "skill://gisul/gisul/ux-state-review/SKILL.md": "skill://skillar/iyen/ux-state-review/SKILL.md",
+  "skill://gisul/gisul/herdr-orchestrator-pi/SKILL.md": "skill://skillar/iyen/herdr-orchestrator-pi/SKILL.md"
 }
