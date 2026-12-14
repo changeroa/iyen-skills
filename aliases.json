@@ -54,5 +54,22 @@
   "skill://gisul/gisul/review-data-concurrency/SKILL.md": "skill://skillar/iyen/review-data-concurrency/SKILL.md",
   "skill://gisul/gisul/testing-test-doubles/SKILL.md": "skill://skillar/iyen/testing-test-doubles/SKILL.md",
   "skill://gisul/gisul/ux-state-review/SKILL.md": "skill://skillar/iyen/ux-state-review/SKILL.md",
-  "skill://gisul/gisul/herdr-orchestrator-pi/SKILL.md": "skill://skillar/iyen/herdr-orchestrator-pi/SKILL.md"
+  "skill://gisul/gisul/herdr-orchestrator-pi/SKILL.md": "skill://skillar/iyen/herdr-orchestrator-pi/SKILL.md",
+  "skill://gisul/gisul/architecture-modeling/SKILL.md": "skill://skillar/iyen/architecture-modeling/SKILL.md",
+  "skill://gisul/gisul/design-philosophy/SKILL.md": "skill://skillar/iyen/design-philosophy/SKILL.md",
+  "skill://gisul/gisul/design-philosophy-discovery/SKILL.md": "skill://skillar/iyen/design-philosophy-discovery/SKILL.md",
+  "skill://gisul/gisul/design-philosophy-evolution/SKILL.md": "skill://skillar/iyen/design-philosophy-evolution/SKILL.md",
+  "skill://gisul/gisul/design-philosophy-principles/SKILL.md": "skill://skillar/iyen/design-philosophy-principles/SKILL.md",
+  "skill://gisul/gisul/design-philosophy-realization/SKILL.md": "skill://skillar/iyen/design-philosophy-realization/SKILL.md",
+  "skill://gisul/gisul/design-philosophy-tradeoffs/SKILL.md": "skill://skillar/iyen/design-philosophy-tradeoffs/SKILL.md",
+  "skill://gisul/gisul/design-philosophy-validation/SKILL.md": "skill://skillar/iyen/design-philosophy-validation/SKILL.md",
+  "skill://gisul/gisul/domain-contract-modeling/SKILL.md": "skill://skillar/iyen/domain-contract-modeling/SKILL.md",
+  "skill://gisul/gisul/object-design/SKILL.md": "skill://skillar/iyen/object-design/SKILL.md",
+  "skill://gisul/gisul/object-design-verification/SKILL.md": "skill://skillar/iyen/object-design-verification/SKILL.md",
+  "skill://gisul/gisul/object-design-workflow/SKILL.md": "skill://skillar/iyen/object-design-workflow/SKILL.md",
+  "skill://gisul/gisul/pattern-application/SKILL.md": "skill://skillar/iyen/pattern-application/SKILL.md",
+  "skill://gisul/gisul/responsibility-design/SKILL.md": "skill://skillar/iyen/responsibility-design/SKILL.md",
+  "skill://gisul/gisul/ui-verification/SKILL.md": "skill://skillar/iyen/ui-verification/SKILL.md",
+  "skill://gisul/gisul/uml-modeling/SKILL.md": "skill://skillar/iyen/uml-modeling/SKILL.md",
+  "skill://gisul/gisul/use-case-modeling/SKILL.md": "skill://skillar/iyen/use-case-modeling/SKILL.md"
 }
