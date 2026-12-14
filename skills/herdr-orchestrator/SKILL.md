@@ -1,206 +1,286 @@
 ---
 name: herdr-orchestrator
-description: Proactively create Herdr panes and delegate independent work to coding agents, with active lifecycle monitoring, edit ownership, conflict resolution, and verified integration. Use when coordinating multiple agents through Herdr or when asked to act as a Herdr orchestrator.
-keywords: ["Herdr", "Codex", "Claude Code", "다중 에이전트", "코딩 에이전트", "독립 작업", "위임", "분담", "pane orchestration", "multi agent coordination", "delegate independent work"]
+description: Orchestrate parallel tasks from an agent running inside a Herdr-managed pane. Use Herdr's CLI and local Socket API to plan work, assign agents to helper panes, tabs, and worktrees, monitor progress, integrate results, verify outcomes, and clean up. Use when the user explicitly requests task orchestration or multi-agent collaboration through Herdr. External agents that connect to Herdr from outside a managed pane are not supported. Reading, searching, translating, reviewing, or editing this skill alone does not authorize launching agents.
 ---
 
-# Herdr multi-agent orchestration
+# Herdr Multi-Agent Orchestration
 
-Herdr is a terminal workspace manager that lets agents discover other agents, create tabs and panes, send prompts, inspect output, and observe lifecycle events. Verify the actual connection and target session; do not assume the caller is inside Herdr or require HERDR_ENV=1 as a prerequisite.
+This skill applies **only to orchestrators and workers running inside Herdr-managed panes**. Before starting orchestration, confirm that `HERDR_ENV=1` and that `HERDR_SOCKET_PATH` and `HERDR_PANE_ID` are present. If any required variable is missing, stop. Do not search for another Herdr session, discover a default socket from an external terminal, or attempt to work around the missing environment. Environment variables alone do not establish that the server or pane is still valid: verify both against the running server.
 
-Act as the orchestrator for the user's task. Own the outcome from planning through integration and verification.
+Use Herdr's CLI and local NDJSON Socket API to own the user's task from planning and delegation through integration, verification, and resource cleanup. Do not support a path in which an orchestrator started outside Herdr remotely controls an existing Herdr session.
 
-When the user asks to use this skill for a task, treat that request as authorization to create the helper panes and start the agents needed for in-scope parallel work. Do not ask for separate approval for each pane or assignment. Merely searching, reading, translating, or editing this skill is not a request to launch agents. Follow higher-priority execution and delegation constraints; this skill does not override them.
+When the user explicitly requests using this skill for a task, treat that request as authorization to create the helper panes, tabs, and worktrees and start the agents needed for in-scope parallel work. Do not request separate approval for each pane or assignment. Merely searching, reading, translating, reviewing, or editing this skill is not authorization to launch agents. Follow all higher-priority execution, delegation, and permission constraints.
 
-If another orchestrator assigned you a bounded task, act as its worker: stay within your assignment, report back, and do not create additional agents unless explicitly delegated that responsibility.
+If another orchestrator has assigned you a bounded task, act as its worker. Stay within your assignment, report the outcome, and do not create additional agents unless that responsibility was explicitly delegated.
 
-## Task topology and ownership
+## 1. Verify the Herdr-Internal Environment and Control Interfaces
 
-Use a workspace for a project, a tab for one independently completable goal, and panes for that goal's agents and processes. Record the tab's exact `goal_tab_id`; an OS window, UI focus, tab title, or shared cwd is not a task identity.
+### Required environment and connection verification
 
-- Keep follow-up requests for the same goal in its existing tab. Start an independent goal in a new tab, preserving user focus. Do not treat every new message as a new goal or repurpose a completed goal's tab for unrelated work.
-- For a new goal, establish its project workspace, create a tab with `--no-focus`, and record the returned tab/root-pane IDs before starting participants. If the current coordinator belongs to another active goal, hand off the new goal to a coordinator in the new tab; do not move the existing coordinator or silently assign it both goals.
-- Resolve the goal tab before creating or reusing a worker. Match the caller's exact Codex session to its live pane/tab, or use an explicitly established goal-tab mapping when coordinating from outside Herdr. If that mapping is unresolved, continue useful local work without guessing a target for pane mutations or messages.
-- Create and reuse workers only inside the goal tab. A ready agent in another tab remains outside this task even when its cwd or project matches. Different worktrees are allowed inside the same goal tab.
-- Tab membership defines the observation boundary; assignment defines who may receive work. Record the parent session/pane and each assigned worker's session/pane. An unassigned agent in the same tab is not automatically available for reuse.
-- Keep active participants in the goal tab. On a move outside it or replacement of a pane's session, suspend the old assignment and stop dispatching to it. The parent may bind a verified successor inside the goal tab after releasing the old assignment. Transfer to another goal requires an explicit handoff to its coordinator; never silently adopt the new occupant or continue cross-tab coordination.
+Herdr injects `HERDR_SOCKET_PATH`, `HERDR_ENV=1`, `HERDR_WORKSPACE_ID`, `HERDR_TAB_ID`, and `HERDR_PANE_ID` into processes launched in managed panes. Before performing any work:
 
-## 1. Discover the environment
+1. Verify that `HERDR_ENV` is exactly `1`.
+2. Verify that `HERDR_SOCKET_PATH` and `HERDR_PANE_ID` are nonempty.
+3. Send `ping` to the running Herdr server **using only the socket specified by `HERDR_SOCKET_PATH`**. CLI calls must target that same server through the inherited environment. Do not specify `--session` to select a different session.
+4. Pass the actual value of `HERDR_PANE_ID` as `caller_pane_id` to raw `pane.current`. Verify that the returned pane exists on the selected server and record its `pane_id`, `terminal_id`, `workspace_id`, and `tab_id`.
+5. If the server response disagrees with the environment or caller identification fails, do not substitute the UI-focused pane. The only exception is recovery from a known pane move, where an existing execution record can establish continuity of the same terminal and agent. If identity cannot be established, stop control operations.
 
-Before coordinating work:
+Do not use default-socket discovery, a `HERDR_SESSION` fallback, or snapshot-based guessing of an external caller's pane. Do not skip connection verification merely because `HERDR_ENV=1` is present. A cross-workspace move can change a public `pane_id`; do not assume the environment variables of an already-running process will automatically update after the move. Recover in-flight moves through the current server state and terminal/session continuity recorded in the ledger.
 
-- Identify your current session, workspace, goal tab, pane, and repository. Verify that Herdr is available and connected before attempting orchestration.
-- Inspect agents and assignments in the resolved goal tab before creating helpers. A global snapshot's session, pane, tab, and workspace metadata may establish identity and topology; it does not expand task ownership or justify reading unrelated agents' output.
-- Distinguish agents participating in this task from unrelated sessions. Visibility alone does not authorize taking over another agent.
-- Consult the installed Herdr instructions with `herdr --skill` if they are not already available. Use CLI help and `herdr api schema --json` to verify commands, capabilities, and event names.
-- Use IDs returned by Herdr. Never infer IDs from position or numbering.
+Raw sockets use Unix domain sockets on Unix and named pipes on Windows. Choose a platform-appropriate client. Because `HERDR_SOCKET_PATH` is injected by Herdr, there is no need to construct a platform-specific default path.
 
-Use Herdr's agent controls for recognized agents and pane controls for ordinary shell processes. Create or identify an available shell pane before starting an agent there. Preserve the user's focus when layout commands support it.
+`herdr api schema --json` prints the schema bundled with the installed CLI. It does **not** verify a live server connection. Check the installed CLI help and schema, the server's version, and actual responses before relying on a feature. Do not assume that every feature in online documentation is available in the currently running server.
 
-## 2. Keep monitoring active
+Ignore unknown response fields and handle unsupported methods or options as normal feature errors. Use a compatible alternative only if it preserves the required guarantees. Do not restart or upgrade a running Herdr server without authorization simply to obtain a feature.
 
-MUST enable the available monitoring tool before creating agents, dispatching parallel work, or modifying tabs and panes.
+### CLI and Raw Socket
 
-Monitor agent discovery, status changes, exits, and relevant tab, pane, and layout lifecycle changes within `goal_tab_id`. Include newly created panes in that tab. General subscriptions may support identity recovery, but only goal-tab events are task notifications. Resolve events without tab information through verified topology, including the last verified mapping for a close event.
+Prefer CLI wrappers for simple one-shot operations and the Raw Socket API for persistent event subscriptions or direct protocol control. The two interfaces share the same control surface; do not incorrectly classify atomic waits, worktree operations, or metadata reporting as Raw-only features.
 
-Ignore notifications from other tabs for task coordination. A `Herdr changes` notification is an observation, not an assignment or permission to prompt, answer, or take over another agent. When identity or tab membership is uncertain, refresh the mapping before acting.
+| Purpose | Available preferred interfaces |
+| --- | --- |
+| Initial and recovery snapshot | `herdr api snapshot` or `session.snapshot` |
+| Create and clean up panes, tabs, or worktrees | CLI with explicit targets or the corresponding raw methods |
+| Combine prompt submission and waiting | `herdr agent prompt … --wait` or `agent.prompt` with an inline `wait` |
+| Inspect the current process | `herdr pane process-info --pane <id>` or `pane.process_info` |
+| Wait for ordinary shell output | `herdr pane wait-output <id>` or `pane.wait_for_output` |
+| Display-only metadata | `herdr pane report-metadata <id>` or `pane.report_metadata` |
+| Lifecycle event stream | `events.subscribe` on a dedicated persistent connection |
 
-Verify that monitoring is active; intending to enable it is insufficient. If no dedicated monitor tool exists, use supported Herdr event subscriptions. Discover actual event names instead of inventing them.
+Send each Raw request as one UTF-8 JSON object followed by a newline. Match the returned `id`, inspect `result` or `error`, and accumulate partial socket reads into complete newline-delimited JSON messages. Keep the event-subscription connection separate from other requests and long waits so it can be consumed continuously.
 
-Establish the subscription before taking the initial state snapshot. Buffer events during the snapshot, then reconcile them with current state. After a disconnect, context recovery, or suspected event gap, restore monitoring and refresh the snapshot before relying on cached state.
+Explicitly pass verified IDs to operations on existing resources. For example, specify the workspace when creating a tab and the source pane when splitting a pane. Do not require a nonexistent target ID for global snapshots, listings, or creation of an entirely new workspace.
 
-Consume events throughout the task, including while doing your own work. A background process writing logs is insufficient unless those events are actually delivered to you or inspected at bounded intervals.
+As a control policy for this skill, avoid `--current` and implicit target selection. However, do not claim that `--current` always means UI focus: some CLI behavior uses the invoking pane's environment. Distinguish actual CLI semantics from this skill's stricter explicit-target policy.
 
-If streaming is unavailable, use bounded polling and state that monitoring is degraded. If neither works, continue useful local work without starting additional parallel tasks. Restore observability before further orchestration mutations.
+## 2. Manage Scope and Responsibility Through a Task Ledger
 
-## 3. Delegate bounded work
+**Use the Task Ledger as the authority for assignments, edit scope, verification, and cleanup permissions; use the Herdr server as the authority for live runtime state.** Treat ledger copies of locations and statuses as timestamped caches.
 
-Actively look for parallel work at the start and at each meaningful phase transition. When a bounded subtask can progress independently while you do useful work, delegate it rather than completing everything serially. Suitable examples include investigating a separate component, implementing independently owned files, or reviewing a prepared change while you work on integration.
+For a new orchestration run, create a unique `run_id`, initialize an empty ledger, and register the verified orchestrator. To resume an interrupted run, load and revalidate the previous ledger. Never discard records of outstanding tasks or resources created by the earlier run when initializing state.
 
-After establishing monitoring and inspecting current assignments, reuse an available shell pane or a ready worker assigned to this task inside `goal_tab_id`. If none is suitable, create a sibling pane in that goal tab and start a helper there. The absence of an existing idle pane is a reason to create one, not a reason to reuse another tab's agent or skip useful delegation. Preserve the assigned working directory and the user's focus, using explicit verified session/pane IDs. When operating from outside Herdr, establish the intended goal tab and target pane explicitly; do not assume the UI-focused pane belongs to this task.
+Register only resources you created or resources explicitly assigned to you by the user or a parent orchestrator. Do not adopt an existing idle agent merely because it shares a tab, workspace, or directory. A ledger entry records existing authority; adding an entry does not itself grant authority.
 
-Start with one useful helper and add more when each has independent work and a clear owner. Do not require the user to request a pane count. Keep short tasks and work with inseparable shared edits local; do not split work merely to increase the number of panes.
+Minimal structural and identity metadata reads are permitted for discovery, caller identification, or move/reconnect recovery. Do not expand this exception into reading unassigned panes' conversations or terminal contents, sending prompts or keys, renaming, or closing them. Discard irrelevant events received through broad subscriptions rather than retaining or acting on them.
 
-Once a worker finishes, verify its result and reuse that pane for the next independent assignment. Continue your own work and consume monitoring events instead of waiting idly. If no useful parallel work exists or a concrete connection, monitoring, or policy restriction prevents it, proceed locally and state the specific reason briefly.
+Represent at least the following information. These are local ledger fields, **not** Herdr API parameters.
 
-For each assignment, provide:
+| Category | Record |
+| --- | --- |
+| Run | `run_id`, verified `HERDR_SOCKET_PATH`, orchestrator identity, reporting channel |
+| Worker | Stable `worker_id`, current `pane_id`, `terminal_id`, complete `agent_session` when available, verifiable process evidence |
+| Location and paths | `workspace_id`, `tab_id`, assigned work directory, observed `foreground_cwd`, worktree path and provenance |
+| Assignment | `task_id`, `attempt_id`, assigned worker, dependencies, writable files/shared resources, output path |
+| Runtime and verification | Observed agent status, read timestamp, cache validity, task progress, verification commands and results |
+| Creation and teardown | Creation response, whether created by this run, temporary flag, cleanup eligibility, changes/results/original display values to preserve |
 
-- A unique task ID and the responsible orchestrator.
-- The exact goal tab and parent session/pane to report to.
-- The objective, relevant context, and dependencies.
-- The repository/worktree and files or resources the worker may modify.
-- Constraints, expected deliverables, and acceptance criteria.
-- Required validation and where to report results.
-- A requirement to report blockers and ownership conflicts promptly.
+Use `worker_id` and `task_id` as stable local ledger keys. A `pane_id` is an address that may change after a move. Record `tab_id` for location and explicit API targeting, **not** as an ownership boundary; never confine all workers to a mandatory `goal_tab_id`.
 
-Confirm that the worker accepted the assignment. A successful prompt submission alone is not acceptance.
+Record the entire `agent_session` object (`source`, `agent`, `kind`, `value`) only when the server provides it. Do not invent missing values or equate sessions based solely on `value`. The same `terminal_id` does not prove that the same agent remains inside that terminal.
 
-Maintain a compact task ledger containing `goal_tab_id`, the parent session/pane, and each assigned worker's session, pane, working directory, ownership, dependencies, and progress. Keep task progress separate from Herdr's observed agent status. Membership tracking does not itself enable automatic continuation prompts.
+If `agent_session` is unavailable, combine creation and launch responses, known agent type, verifiable process information, and assignment history. Reconcile a session reference if it becomes available later. If a reference changes, disappears, or creates uncertainty about the occupant, stop input and cleanup for that target until identity has been reverified.
 
-Persist enough coordination state to recover assignments and pending decisions after context loss. Resume existing work before creating replacement agents.
+If `foreground_cwd` is unavailable, cross-check any available foreground-process paths and launch records. Do not mistake the pane/workspace `cwd` for the live foreground process directory. Defer edits that depend on knowing the actual work directory until it can be verified.
 
-## 4. Coordinate ownership and communication
+## 3. Subscribe First, Then Read the Current State
 
-Assign one writer per file or shared mutable resource at a time. Use separate worktrees when useful, with an explicit integration plan. Serialize shared Git operations when agents use the same checkout.
+After completing the required environment, connection, and caller checks in Section 1, bootstrap in this order:
 
-Before editing, check whether another participant owns the affected area. If work overlaps:
+1. Open a dedicated `events.subscribe` connection to the verified `HERDR_SOCKET_PATH`. Subscribe to the necessary event types **without individual `pane_id` filters** so newly created or moved workers can be observed.
+2. Confirm `subscription_started` in the initial response. If the request fails, do not assume any entries were subscribed.
+3. Keep consuming that stream while requesting `session.snapshot` or running `herdr api snapshot` over a separate connection.
+4. Use the snapshot to establish live structure and identity, then reconcile ledger targets with current server state. Mark events received during the snapshot as reasons to reread affected resources.
+5. Confirm that the orchestrator pane in the server response matches the initial verification before creating or dispatching work.
 
-1. Ask the affected workers to pause overlapping edits.
-2. Inspect their current changes and preserve their work.
-3. Choose an owner or define an ordered handoff.
-4. Communicate the decision and confirm it before edits resume.
+Candidate subscriptions include `pane.agent_status_changed`, `pane.agent_detected`, `pane.exited`, `pane.closed`, `pane.moved`, `tab.closed`, `workspace.closed`, and `worktree.removed`. Choose among them according to supported event types and what the run actually needs.
 
-Do not revert another participant's changes merely because they were unexpected. Account for shared ports, databases, generated files, and other resources that worktrees do not isolate.
+Exclude unnecessary high-frequency events such as `pane.scroll_changed`, `pane.focused`, and `pane.updated` to reduce client processing. The server's retained event history is shared across event types, so this filtering **does not guarantee prevention of `events_lost`**.
 
-Before sending a message, verify the recipient's current session, membership in `goal_tab_id`, and assignment relationship. Send targeted messages containing the task ID, relevant evidence, the requested action, and any ownership change. Do not broadcast to visible, same-cwd, or idle agents. Share interface decisions with affected assigned workers promptly. Avoid repetitive status prompts.
+When passing `HERDR_PANE_ID` to raw `pane.current`, substitute its actual environment value; do not send the literal string `"$HERDR_PANE_ID"` in JSON. Never infer the caller's identity from UI focus. If a move or reconnect invalidates the recorded public pane ID, compare the ledger's prior `terminal_id`, available `agent_session`, and a fresh snapshot to confirm continuity. If caller identity cannot be recovered, stop rather than silently switching targets.
 
-Workers report to their assigned parent. Coordinate with another worker only when that relationship is part of the assignment and both remain in the same goal tab. Changes to scope, ownership, or shared interfaces must reach the orchestrator.
+## 4. Divide Independent Work and Choose Appropriate Placement
 
-## 5. React to events
+At the start and at major phase transitions, analyze dependencies, edit scopes, and shared state. Actively delegate independent subtasks in parallel; enforce ordering only where one task depends on another. Define each worker's boundaries and acceptance criteria before reusing an available ledger-owned worker or creating a new resource.
 
-Use each relevant event to update the task ledger and decide whether action is needed:
+Assign at most one writer at a time for each real file or other shared mutable resource. Separate worktrees do not eliminate conflicts involving a shared database, port, cache, or generated output. When work overlaps, pause the affected edits, preserve existing changes, and specify clear ownership or an ordered handoff before proceeding.
 
-- New or moved resources: refresh identity and ownership mappings against the goal tab. A resource outside it requires an explicit handoff before further coordination.
-- Working: continue independent work and inspect meaningful progress.
-- Blocked: first verify that the event belongs to an assigned worker still in the goal tab, then read the actual question or approval request. Resolve it within existing user authorization and applicable tool policies; request user input only when necessary.
-- Idle or done: collect the task-specific result and verify it.
-- Unknown, exit, timeout, or monitoring loss: re-establish identity, assignment, and goal-tab membership before reading live output. If the original session is gone, inspect its recorded artifacts and runtime state without adopting a replacement occupant. Verify the evidence before retrying or replacing anything.
+Choose placement based on the work. Do not impose a single-tab rule, a mandatory home tab, or an arbitrary maximum pane count.
 
-Never send approval keys blindly or bypass a required human approval. Before retrying a prompt after a timeout, check whether it was already received to avoid duplicate work.
+| Work characteristic | Placement |
+| --- | --- |
+| Independent file changes or research in one checkout | Split an authorized pane |
+| A separate display arrangement is preferable | Create an auxiliary tab in an explicitly identified workspace |
+| Branch, checkout, or build isolation is needed | Create a child worktree from an explicit source repository with `worktree.create` |
 
-Prefer event-driven coordination and bounded waits. Do not block all progress waiting on one worker while other useful work is available.
+Replace the placeholders with verified values and target the same server identified by `HERDR_SOCKET_PATH` in Section 1.
 
-## 6. Integrate and verify
-
-Herdr status is an observation of agent lifecycle, not proof that an assignment succeeded. In particular, `--wait`, `idle`, and `done` do not establish task completion.
-
-Require results tied to the assigned task ID:
-
-- What changed and where.
-- Validation performed and its outcome.
-- Remaining issues or blockers.
-- An artifact path or commit reference when applicable.
-
-If terminal output is incomplete, have the worker save its report to an agreed file and read it directly.
-
-Inspect the actual changes, integrate them coherently, and run checks appropriate to the combined result. Resolve failures or return focused follow-up work to the responsible worker.
-
-Finish when the user's acceptance criteria are met and all required assignments are accounted for. Report the outcome, verification, and remaining limitations concisely. Preserve useful artifacts and leave unrelated agents and user-managed tabs intact.
-
-## gisool tracing
-
-Register this task's intended workflow with gisool before opening panes, then attach each pane to its step. Tracing is best-effort observation: if gisool is unavailable, continue orchestration and note the tracing gap. Intended skills are guidance for the agents, not restrictions; differences between the plan and actual skill use are feedback data.
-
-Use the workspace containing the verified goal tab as `HERDR_WORKSPACE_ID` and `goal_tab_id` as `HERDR_TAB_ID`; never substitute the UI-focused tab. Read the local port from `~/.gisool/config.json` (`port`, default `8799`) and authenticate with `~/.gisool/token`. Keep the flow ID in the task ledger for recovery.
-
-Before opening panes, adapt this example's spec name, step IDs, and intended skills to the task. Spec and step IDs are slugs of at most 64 characters; a spec has 1-50 unique steps, each with up to 10 intended skills. `together: true` means all listed skills are expected in that step; `false` means any one satisfies the intention. `expectTools` and `doneWhen` describe expected activity and completion without enforcing either.
-
-```sh
-GISOOL_PORT=$(jq -r '.port // 8799' ~/.gisool/config.json 2>/dev/null) || true
-GISOOL_URL="http://127.0.0.1:${GISOOL_PORT:-8799}"
-SPEC_NAME="task-workflow"
-WORKFLOW_SPEC=$(jq -n --arg name "$SPEC_NAME" '{
-  name: $name,
-  steps: [
-    {id: "implement", skills: ["programming"], together: false,
-     expectTools: [], doneWhen: "Implementation is ready for review"},
-    {id: "verify", skills: ["review-work"], together: false,
-     expectTools: [], doneWhen: "Acceptance criteria are verified"}
-  ]
-}') || true
-
-curl -fsS --connect-timeout 2 --max-time 5 -X POST "$GISOOL_URL/api/workflows" \
-  -H "Authorization: Bearer $(cat ~/.gisool/token)" \
-  -H 'Content-Type: application/json' \
-  --data "$WORKFLOW_SPEC" || true
-
-# Do not use curl -f here: HTTP 409 carries the existing flowId to reuse.
-FLOW_RESPONSE=$(curl -sS --connect-timeout 2 --max-time 5 \
-  -X POST "$GISOOL_URL/api/flows" \
-  -H "Authorization: Bearer $(cat ~/.gisool/token)" \
-  -H 'Content-Type: application/json' \
-  --data "$(jq -n --arg workspaceId "$HERDR_WORKSPACE_ID" \
-    --arg tabId "$HERDR_TAB_ID" --arg name "$SPEC_NAME" \
-    '{workspaceId: $workspaceId, tabId: $tabId, spec: {name: $name}}')") || true
-FLOW_ID=$(printf '%s' "$FLOW_RESPONSE" | jq -er '
-  if .error == "flow_already_open" then .flowId
-  elif .error == null then .id
-  else empty end | select(type == "string" and length > 0)
-') || true
+```bash
+herdr pane split <source_pane_id> --direction right --cwd <absolute_repo_path> --no-focus
+herdr tab create --workspace <workspace_id> --cwd <absolute_repo_path> --no-focus
+herdr worktree create --workspace <source_workspace_id> --branch <task_branch> --no-focus
 ```
 
-A successful flow creation returns `id`; HTTP 409 returns `error: "flow_already_open"` and `flowId`. Reuse that `flowId` rather than opening another flow for the same workspace and tab. On recovery, reconcile the existing flow with the task ledger before mapping more panes. Other errors leave tracing unavailable; do not treat an error response as a flow ID.
+Use `--no-focus` or `"focus": false` on creation and movement operations where supported. Do not arbitrarily invoke focus or zoom actions that disrupt the user's view. `--no-focus` does not guarantee that every layout operation preserves Zoom. If a zoomed tab prevents a move or split, or the operation would require disabling Zoom, choose another suitable location rather than changing the user's zoom state.
 
-Immediately after each `herdr pane split`, take the new pane ID from Herdr's response and set `PANE_ID` to that exact ID and `STEP_ID` to its declared step ID. Register the mapping before dispatching the step's assignment. Also map a reused pane when assigning it a step.
+Use IDs from authoritative creation responses; never guess sequential IDs. Check `.result.pane` for a CLI pane split, `.result.tab` and `.result.root_pane` for tab creation, and the returned workspace, tab, root pane, and worktree records for worktree creation. Register resources in the ledger immediately after creation so they remain tracked even if agent startup fails.
 
-```sh
-if [ -n "$FLOW_ID" ]; then
-  curl -fsS --connect-timeout 2 --max-time 5 \
-    -X POST "$GISOOL_URL/api/flows/$FLOW_ID/steps" \
-    -H "Authorization: Bearer $(cat ~/.gisool/token)" \
-    -H 'Content-Type: application/json' \
-    --data "$(jq -n --arg paneId "$PANE_ID" --arg stepId "$STEP_ID" \
-      '{paneId: $paneId, stepId: $stepId}')" || true
-fi
+For raw `worktree.list/create/open`, specify at most one of `workspace_id` and `cwd`; pass absolute paths for raw `cwd` and `path` values. Do not add an unnecessary path to a request already identifying a workspace. For `worktree.open`, specify exactly one of `path` and `branch`.
+
+A worktree command may reuse an existing local branch. Check for branch-name collisions before creating a task branch. Inspect the worktree's base commit and any uncommitted changes in the source checkout; do not assume those uncommitted changes automatically appear in a new checkout.
+
+Start agents only in Herdr-managed panes with an available shell prompt. `agent.start` does not create a pane. Confirm that the shell owns the foreground and that another command, editor, or agent is not receiving input. After startup, verify the actual agent and input readiness, then refine its identity record in the ledger. Workers must also run inside managed Herdr panes; do not start them in independent external terminals.
+
+On macOS, `pane.send_input` / `pane run` and `agent.start` may reject an encoded input line exceeding the terminal's current canonical input limit, including Enter. Do not rely on a fixed byte threshold. Keep launch commands short and send detailed assignments to a ready agent with `agent.prompt`, or save a task specification file accessible to the worker and send its absolute path. Do not split long shell commands in ways that break quoting or semantics.
+
+Each assignment must include:
+
+1. `run_id`, `task_id`, `attempt_id`, the verified orchestrator pane ID, and reporting channel.
+2. Objective, relevant context, dependencies, and any appropriate skill or approach.
+3. Verified working path and exact files or resources the worker may modify.
+4. Constraints, expected deliverables, and acceptance criteria.
+5. Required verification commands and a reporting format or a unique output-file path.
+6. Instructions to report blockers and ownership conflicts immediately, coordinate before expanding scope, and respect limits on further delegation.
+
+## 5. Combine Prompt Submission and Waiting
+
+Assign a new independent task only to a worker whose identity is verified and who is ready for input. Follow-up messages to a worker that is already `working` are possible, but do not assume their associated wait tracks a new task separately from the ongoing turn.
+
+For new assignments, combine prompt submission and wait registration, using the CLI form below or an equivalent raw `agent.prompt` with an inline `wait`:
+
+```bash
+herdr agent prompt <pane_id> "<task_prompt>" --wait --until idle --until done --until blocked --timeout 300000
 ```
 
-Tell each pane's agent its step ID and intended skill names as part of the bounded assignment. For example: "Step implement intends programming as guidance; choose additional or different skills when they fit the task, and report what you used." For multi-skill steps, explain whether the listed skills are intended together or as alternatives. Keep the agent's judgment intact.
+Confirm the actual type, accepted values, and defaults of raw `wait.until` from the installed schema. Do not infer whether raw JSON expects an array or a string from repeated CLI flags.
 
-At the end of orchestration, after accounting for the assignments and recording the outcome, close the registered flow. Use the same cleanup when deliberately ending an interrupted task; leave unrelated flows alone.
+Choose a finite, task-appropriate wait timeout. Handle different workers' dispatches and waits independently; waiting for one worker must not prevent consuming the event stream or assigning other work.
 
-```sh
-if [ -n "$FLOW_ID" ]; then
-  curl -fsS --connect-timeout 2 --max-time 5 \
-    -X POST "$GISOOL_URL/api/flows/$FLOW_ID/end" \
-    -H "Authorization: Bearer $(cat ~/.gisool/token)" \
-    -H 'Content-Type: application/json' --data '{}' || true
-fi
+Server-side occupant pinning prevents a replacement agent from satisfying the original occupant's wait. Combining prompt and wait avoids the race between separate submissions, but it does **not** guarantee that:
+
+- If the target was already `working`, the wait cannot be satisfied by the end of an earlier ongoing turn.
+- A separately invoked `agent.wait` cannot return immediately because the current state already meets its condition.
+- A returned wait establishes that this `task_id` was accepted, executed, or completed successfully.
+- A wait timeout or disconnection automatically cancels the worker's work.
+
+If `agent_blocked` is returned, treat the prompt as **not sent**. Read the detection screen and diagnostics, resolve the blocker, and retry. Do not bypass the blocker by forcing the assignment through `pane.send_input`.
+
+A `timeout`, `agent_prompt_stalled`, or broken connection is **not** proof that the prompt was never sent. Record delivery uncertainty, examine current status and task-specific outputs or evidence of reception, and only then decide whether retrying is safe. Do not treat the request `id` or local `attempt_id` as a server-side idempotency key.
+
+If you only need to observe an already-submitted task, use a status read or wait. Never resend its original prompt simply because a wait was interrupted.
+
+### Ordinary shell processes
+
+Do not use `agent.wait` for arbitrary shell commands such as test runners, builds, or servers. Use output waits, process information, and execution-specific result files instead.
+
+`pane.wait_for_output` / `pane wait-output` can match output that already existed. Use a unique run marker and a real exit code, and verify that the result belongs to the current execution. Do not let the echo of a typed command masquerade as a completion marker; use a result file when practical.
+
+A command disappearing from `pane.process_info` or the shell returning to a prompt does not prove a successful exit. Likewise, `pane.exited` is not proof that a particular test command run inside a shell succeeded.
+
+## 6. Invalidate Caches on Events and Reconcile Current State
+
+Do not establish state by replaying event payloads sequentially over a snapshot. Events and snapshots have no shared sequence boundary, and the order across different subscription entries is not globally guaranteed.
+
+Find relevant ledger records using the identifiers appropriate to each event:
+
+| Event | Records to match |
+| --- | --- |
+| Pane status, detection, exit, or closure | Current or known previous pane ID, and available terminal identity |
+| `pane.moved` | `previous_pane_id`, moved-pane information, known terminal/session |
+| `tab.closed` | Ledger resources previously located in that tab |
+| `workspace.closed` | Ledger resources previously located in that workspace |
+| `worktree.removed` | `workspace_id` and removed worktree path/provenance |
+
+`worktree.removed` may not include a `pane_id`, so do not discard it merely because no pane ID is present. Discard unrelated events. If an event arrived before a creation response was registered, or a move history was lost, do not invent new ownership. Resolve known targets through snapshots and authoritative current reads.
+
+When a relevant event arrives, mark its cached state stale and refresh through authoritative current reads such as `pane.get` or `agent.get`. Serialize reads per worker. If an event arrives while a read is in flight, mark another read as necessary and refresh again when the current read completes. Repeat if further invalidation occurs.
+
+Use `revision` only as supporting evidence of changes within the same resource when provided. Do not treat it as a global sequence across resources or server restarts, or as proof that a cached state can never become stale again.
+
+Immediately before input, reassignment, movement, or closing, reverify current location and occupant. Do not act solely on old ledger values. This read does not eliminate every race between checking and acting, so prefer occupant-aware agent APIs for input to recognized agents.
+
+### Lost events and reconnection
+
+Treat `error.code: "events_lost"` as closure of that subscription connection. Apply the same recovery procedure if an unexpected disconnect or server restart makes cached state unreliable. Recover **only against the server originally verified through `HERDR_SOCKET_PATH`**; do not switch sockets or sessions.
+
+1. Mark runtime caches stale and pause input and cleanup that rely on them until revalidation.
+2. Establish a new subscription to the same server and confirm `subscription_started`.
+3. Keep reading the stream while obtaining a fresh snapshot on another connection.
+4. Preserve the ledger's ownership, assignment, and creation records; reconcile every registered target's existence, location, occupant, and actual working path.
+5. Reverify the orchestrator itself against its prior `terminal_id` and available `agent_session`. Do not blindly trust a stale environment `HERDR_PANE_ID` as the current public ID.
+6. Perform necessary authoritative rereads and wait recovery before resuming control. Stop if identity cannot be recovered.
+
+Recovery restores current state; it does not reconstruct lost historical events, evidence of task acceptance, or completion outcomes. If loss recurs, improve reader throughput or reduce client processing load and repeat reconciliation.
+
+### Moves, replacements, blockers, and completion candidates
+
+**Pane moves:** Treat the new ID in a `pane.moved` event as a discovery hint. Confirm the original terminal and occupant remain continuous through authoritative current reads, then update `pane_id`, `workspace_id`, and `tab_id` in the ledger. If successive moves have invalidated an intermediate ID, locate the known terminal/session in a fresh snapshot.
+
+A mere location change must not suspend a task or be treated as an occupant replacement. However, a cross-workspace move may cause an existing wait to return `agent_not_running` or another interruption. Confirm the same occupant at the new ID, reread its status, and register a fresh wait **only if needed**. Do not resend the prompt.
+
+**Occupant replacement or exit:** If the actual process exits, a different session replaces it, or the occupant cannot be verified, suspend the old assignment and preserve its results. Do not automatically give the old permissions or assignment to a new agent that appears in the same pane. If necessary, record a deliberate reassignment with a new `attempt_id`.
+
+**Blocked:** If you observe `blocked`, receive `agent_blocked`, or receive `agent_not_ready` during startup, diagnose the cause:
+
+```bash
+herdr pane read <pane_id> --source detection
+herdr agent explain <pane_id> --json
 ```
 
-## References
+A detection result is not permission to approve an action. Resolve questions covered by the existing scope and authorization; request the user's decision only where needed and explain the reason. When deliberately answering an approval or question UI, send keys to the verified agent target. Use Herdr key-combo strings such as `enter`, `esc`, and `ctrl+c`, not `prefix+` bindings.
 
-Use installed help and schema for version-specific behavior. Consult these sources when additional context is needed:
+**Completion candidates:** Treat `idle` and `done` as signals to begin result verification. In Herdr, `done` is effectively an idle state that has not yet been seen; TUI presentation and API status need not appear identical. `unknown` is not success. If detection and the visible screen disagree, diagnose them before further input. Neither `idle` nor `done` proves that all background work belonging to that worker has stopped.
 
-- [Herdr agent automation](https://herdr.dev/docs/agent-automation/)
-- [Herdr socket API and event subscriptions](https://herdr.dev/docs/socket-api/#event-subscriptions)
-- [Original Korean walkthrough](https://blog.dnd.ac/herdr-terminal-workspace-for-ai-agents/)
+## 7. Make Tasks Visually Traceable in Herdr
+
+On assignment, label the pane with a task ID and a short purpose:
+
+```bash
+herdr pane rename <pane_id> "[T-01] Auth API"
+```
+
+When taking over an existing pane, record its original label and presentation values. Use one stable metadata `source` for the controlling orchestrator rather than creating a new source for every task.
+
+Set display-only titles, displayed agent names, state labels, and tokens using `pane.report_metadata` or the `pane report-metadata` CLI. For example, use state labels such as `working: "Implementing"`, `done: "Awaiting result review"`, and `blocked: "Needs input"`. Represent task verification separately in a ledger state or task token rather than altering the semantic agent status.
+
+Choose collision-resistant token names, such as `herdr_task` and `herdr_task_state`. Tokens are patches to each resource, not isolated namespaces per `source`. The `agent` and `applies_to_source` guards do **not** apply to token updates.
+
+Check the actual sidebar configuration before claiming that a token appears in the Agents view. Successfully reporting a token does not guarantee it is visible in the UI. Prefer available pane labels, titles, and state labels; do not arbitrarily replace global sidebar filters or user settings just to show your tasks.
+
+Do not call `pane.report_agent`, session-reporting APIs, or authority-clearing APIs to simulate task progress. Leave semantic lifecycle and native session reporting to the agent's actual integration.
+
+Use TTL when useful and refresh only the display information still needed. If reports may arrive out of order, manage a monotonically increasing `seq` per source. A lower or equal `seq` may be accepted by the API but ignored by the pane state.
+
+## 8. Integrate, Verify, and Then Clean Up
+
+Collect the task-specific results, changed files, verification commands and exit codes, and outstanding issues for the exact `task_id` and `attempt_id` from output files or the worker's terminal:
+
+```bash
+herdr pane read <pane_id> --source recent-unwrapped --lines 120
+```
+
+If recent output is truncated or incomplete, read the agreed result file. Use an appropriate source such as `visible` or `detection` to inspect an active agent screen. Some long historical reads can scroll the user's pane; prefer result files when preserving the user's view matters.
+
+Do not count an old result from a previous attempt as the current attempt's output. Compare the actual changes to the authorized edit scope and acceptance criteria, integrate as needed, then verify the final combined result. Check for integration-only risks and required validations, but do not rerun costly checks without a reason when reliable evidence is already available.
+
+Mark a task verified in the ledger only after confirming its success. Distinguish failed, pending, and uncertain outcomes. Neither the worker's lifecycle status nor its self-report alone establishes completion.
+
+Clean up in this order, preserving the following boundaries:
+
+1. Preserve results and verification evidence. Do not leave the only copy of a required result inside a worktree that you intend to remove.
+2. Reverify the same occupant and current presentation state. Clear **only tokens you set**, using `null` or `--clear-token`. Restore or clear titles, displayed names, state labels, and original pane labels only to the extent you changed them and the API supports it. Do not overwrite another reporter's newer values.
+3. Recheck that each resource was created temporarily by this run, is still serving the same task, and has no ongoing work. Never close a preexisting user resource merely because it appears in the ledger.
+4. Close temporary panes and tabs after preserving needed results. Determine which other resources will disappear if a container is closed. If a user pane has been moved into it or closing it would remove the final resource in a preexisting workspace, preserve it rather than expanding the cleanup scope.
+5. Remove a child worktree with non-force `worktree.remove` only after confirming that changes, untracked files, and needed artifacts have been preserved and integration is complete. Choose an order that does not prematurely destroy workspace information needed for cleanup.
+6. `workspace.close` closes Herdr's open workspace state; it is not the same as deleting a Git checkout. `worktree.remove` does not delete the branch. Do not use `force`, group close, server shutdown, or arbitrary branch deletion for routine cleanup.
+7. Verify close/remove responses and update the ledger. Preserve resources with unsaved changes or resources the user will continue using, and report their locations and why they remain.
+8. After final reconciliation, close event subscriptions and auxiliary connections.
+
+The final report must state what was achieved, the important changes, validations and their results, remaining constraints or blockers, and any preserved resources. Claim completion only for work actually verified.
+
+## API References
+
+When commands, fields, or defaults are uncertain, inspect the installed help and schema first, then consult the matching official documentation for that version.
+
+- [Socket API](https://herdr.dev/tui/docs/socket-api/)
+- [CLI reference](https://herdr.dev/tui/docs/cli-reference/)
+- [Agent automation](https://herdr.dev/tui/docs/agent-automation/)
