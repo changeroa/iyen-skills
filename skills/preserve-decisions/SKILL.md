@@ -10,7 +10,7 @@ Preserve effective agreements while applying the user's explicit changes. Severa
 
 ## Keep the smallest useful record
 
-Questions, short research and ordinary edits use the current request or existing issue. Substantial implementation/deployment, material requirement changes and cross-session handoffs use a short durable record when losing scope would affect the result. Link existing specifications instead of copying them. Keep workflow guidance remote in gisul; runtime code stays local.
+Questions, short research and ordinary edits use the current request or existing issue. Substantial implementation/deployment, material requirement changes and cross-session handoffs use a short durable record when losing scope would affect the result. Link existing specifications instead of copying them. Keep workflow guidance remote in skillar; runtime code stays local.
 
 ## Keep the objective and choose the next action
 
